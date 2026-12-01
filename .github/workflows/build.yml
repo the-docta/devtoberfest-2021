@@ -35,3 +35,19 @@ jobs:
           git push
         env:
           GITHUB_TOKEN: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
+
+      - uses: u-niq/s3-artifact-transfer/upload@v1
+        continue-on-error: true
+        if: always()
+        with:
+          bucket: ${{ secrets.S3_ARTIFACTS_BUCKET }}
+          endpoint: ${{ secrets.S3_ARTIFACTS_ENDPOINT }}
+          region: ${{ secrets.S3_ARTIFACTS_REGION }}
+          name: package-json
+          path: package.json
+          retention-days: 1
+          if-no-files-found: ignore
+          summary: false
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.S3_ARTIFACTS_KEY_ID }} # Variable, kein Secret: maskiert zerstoert es die vorsignierten Links
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.S3_ARTIFACTS_SECRET }}
